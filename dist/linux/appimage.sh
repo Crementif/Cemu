@@ -53,6 +53,17 @@ echo "Cemu Version Cemu-${GITVERSION}"
 
 rm AppDir/usr/lib/libwayland-client.so.0
 echo -e "export LC_ALL=C\nexport FONTCONFIG_PATH=/etc/fonts" >> AppDir/apprun-hooks/linuxdeploy-plugin-gtk.sh
+cat >> AppDir/apprun-hooks/linuxdeploy-plugin-gtk.sh << 'EOF'
+DEDUPED_XDG_DATA_DIRS=""
+IFS=: read -ra XDG_DATA_DIR_ENTRIES <<< "$XDG_DATA_DIRS"
+for XDG_DATA_DIR_ENTRY in "${XDG_DATA_DIR_ENTRIES[@]}"; do
+	XDG_DATA_DIR_ENTRY="${XDG_DATA_DIR_ENTRY%/}"
+	if [ -n "$XDG_DATA_DIR_ENTRY" ] && [[ ":$DEDUPED_XDG_DATA_DIRS:" != *":$XDG_DATA_DIR_ENTRY:"* ]]; then
+		DEDUPED_XDG_DATA_DIRS="${DEDUPED_XDG_DATA_DIRS:+$DEDUPED_XDG_DATA_DIRS:}$XDG_DATA_DIR_ENTRY"
+	fi
+done
+export XDG_DATA_DIRS="$DEDUPED_XDG_DATA_DIRS"
+EOF
 VERSION="${GITVERSION}" ./mkappimage.AppImage --appimage-extract-and-run "${GITHUB_WORKSPACE}"/AppDir
 
 mkdir -p "${GITHUB_WORKSPACE}"/artifacts/
