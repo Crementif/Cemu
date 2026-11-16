@@ -173,6 +173,11 @@ bool GraphicPack2::LoadGraphicPack(const fs::path& rulesPath, IniParser& rules)
 			// check for relative path
 			it = config_entries.find(_utf8ToPath(gp->GetNormalizedPathString()));
 		}
+		if (it == config_entries.cend())
+		{
+			// older configs keyed bundled packs relative to the user data folder
+			it = config_entries.find(MakeRelativePath(ActiveSettings::GetUserDataPath(), file).lexically_normal());
+		}
 
 		if (it != config_entries.cend())
 		{
@@ -637,6 +642,13 @@ bool GraphicPack2::Reload()
 
 std::string GraphicPack2::GetNormalizedPathString() const
 {
+	// an AppImage mounts its bundled packs in a new folder on every launch
+	for (const fs::path& directory : HostModule::GetBundledGraphicPackDirectories())
+	{
+		fs::path bundledPath = MakeRelativePath(directory, GetRulesPath()).lexically_normal();
+		if (!bundledPath.empty() && !bundledPath.is_absolute() && *bundledPath.begin() != "..")
+			return _pathToUtf8(fs::path("bundled") / bundledPath);
+	}
 	fs::path relativePath = MakeRelativePath(ActiveSettings::GetUserDataPath(), GetRulesPath());
 	if (relativePath.empty())
 		return _pathToUtf8(GetRulesPath().lexically_normal());
