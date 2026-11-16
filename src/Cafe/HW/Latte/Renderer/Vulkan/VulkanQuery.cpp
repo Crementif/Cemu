@@ -51,8 +51,14 @@ void LatteQueryObjectVk::beginFragment(uint32 viewCount)
 {
 	handleFinishedFragments();
 
+	std::optional<uint32> queryIndex = m_rendererVk->occlusionQuery_acquireIndices(viewCount);
+	if (!queryIndex)
+	{
+		cemuLog_logOnce(LogType::Force, "Vulkan: Ran out of occlusion query indices, some query results will be low");
+		return;
+	}
 	queryFragment qf{};
-	qf.queryIndex = m_rendererVk->occlusionQuery_acquireIndices(viewCount);
+	qf.queryIndex = *queryIndex;
 	qf.viewCount = viewCount;
 	qf.isFinished = false;
 	qf.m_finishCommandBuffer = 0;
@@ -69,7 +75,7 @@ void LatteQueryObjectVk::begin()
 	if (!m_rendererVk->m_state.activeRenderpassFBO)
 		return;
 	// indices can only be reset outside of render passes
-	if (m_rendererVk->m_occlusionQueries.list_resetQueryIndices.size() < m_rendererVk->m_occlusionQueries.passViewCount)
+	if (!m_rendererVk->occlusionQuery_hasIndices(m_rendererVk->m_occlusionQueries.passViewCount))
 		m_rendererVk->draw_endRenderPass();
 	else
 		beginFragment(m_rendererVk->m_occlusionQueries.passViewCount);
@@ -197,8 +203,8 @@ void VulkanRenderer::occlusionQuery_prepareRenderPass(uint32 viewCount)
 	m_occlusionQueries.passViewCount = viewCount;
 	if (m_occlusionQueries.queryPool == VK_NULL_HANDLE)
 		return;
-	if (m_occlusionQueries.list_resetQueryIndices.size() < (m_occlusionQueries.list_currentlyActiveQueries.size() + 1) * viewCount)
-		occlusionQuery_resetReleasedIndices();
+	// counting free indices can't tell if a multiview pass finds them consecutive, so reset everything that's free
+	occlusionQuery_resetReleasedIndices();
 }
 
 void VulkanRenderer::occlusionQuery_notifyBeginRenderPass()
@@ -215,28 +221,38 @@ void VulkanRenderer::occlusionQuery_notifyEndRenderPass()
 			it->endFragment();
 }
 
-uint32 VulkanRenderer::occlusionQuery_acquireIndices(uint32 count)
+// a multiview fragment needs one index per view, all consecutive
+static std::set<uint16>::iterator FindConsecutiveQueryIndices(std::set<uint16>& indices, uint32 count)
 {
-	auto& reset = m_occlusionQueries.list_resetQueryIndices;
-	for (auto it = reset.begin(); it != reset.end(); ++it)
+	for (auto it = indices.begin(); it != indices.end(); ++it)
 	{
-		uint32 first = *it;
 		auto last = it;
 		uint32 n = 1;
-		while (n < count && std::next(last) != reset.end() && *std::next(last) == first + n)
+		while (n < count && std::next(last) != indices.end() && *std::next(last) == *it + n)
 		{
 			++last;
 			n++;
 		}
 		if (n == count)
-		{
-			reset.erase(it, std::next(last));
-			return first;
-		}
+			return it;
 	}
-	cemuLog_log(LogType::Force, "Vulkan-Error: Exhausted query pool");
-	assert_dbg();
-	return 0;
+	return indices.end();
+}
+
+bool VulkanRenderer::occlusionQuery_hasIndices(uint32 count)
+{
+	return FindConsecutiveQueryIndices(m_occlusionQueries.list_resetQueryIndices, count) != m_occlusionQueries.list_resetQueryIndices.end();
+}
+
+std::optional<uint32> VulkanRenderer::occlusionQuery_acquireIndices(uint32 count)
+{
+	auto& reset = m_occlusionQueries.list_resetQueryIndices;
+	auto first = FindConsecutiveQueryIndices(reset, count);
+	if (first == reset.end())
+		return std::nullopt;
+	const uint32 firstIndex = *first;
+	reset.erase(first, std::next(first, count));
+	return firstIndex;
 }
 
 void VulkanRenderer::occlusionQuery_releaseIndices(uint32 firstIndex, uint32 count)

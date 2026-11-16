@@ -637,7 +637,8 @@ private:
 	void occlusionQuery_prepareRenderPass(uint32 viewCount);
 	void occlusionQuery_notifyBeginRenderPass();
 	void occlusionQuery_notifyEndRenderPass();
-	uint32 occlusionQuery_acquireIndices(uint32 count);
+	bool occlusionQuery_hasIndices(uint32 count);
+	std::optional<uint32> occlusionQuery_acquireIndices(uint32 count);
 	void occlusionQuery_releaseIndices(uint32 firstIndex, uint32 count);
 
 private:
