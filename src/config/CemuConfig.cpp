@@ -2,6 +2,7 @@
 #include "util/helpers/helpers.h"
 #include "config/ActiveSettings.h"
 #include "Cafe/Account/Account.h"
+#include "audio/IAudioAPI.h"
 
 void CemuConfig::SetMLCPath(fs::path path, bool save)
 {
@@ -196,7 +197,12 @@ XMLConfigParser CemuConfig::Load(XMLConfigParser& parser)
 
 	// audio
 	auto audio = parser.get("Audio");
+#if BOOST_OS_WINDOWS
 	audio_api = audio.get("api", 0);
+#else
+	// Cubeb is the only audio API outside of Windows
+	audio_api = IAudioAPI::Cubeb;
+#endif
 	audio_delay = audio.get("delay", 2);
 	tv_channels = audio.get("TVChannels", kStereo);
 	pad_channels = audio.get("PadChannels", kStereo);
