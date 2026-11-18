@@ -267,4 +267,10 @@ namespace HostModule
 		for (auto& module : s_modules)
 			module->OnFrameSubmitted(kind);
 	}
+
+	void NotifyExit()
+	{
+		for (auto& module : s_modules)
+			module->OnExit();
+	}
 }

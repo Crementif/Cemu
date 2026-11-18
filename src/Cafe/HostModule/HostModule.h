@@ -75,6 +75,9 @@ namespace HostModule
 
 		virtual void OnInitialize() {}
 
+		// atexit handlers don't run, Cemu quits with ExitProcess or _Exit
+		virtual void OnExit() {}
+
 		// return false to let Cemu do it
 #ifdef ENABLE_VULKAN
 		virtual bool CreateVkInstance(const VkInstanceCreateInfo& createInfo, VkInstance& instance, VkResult& result) { return false; }
@@ -145,4 +148,5 @@ namespace HostModule
 	void BeforeConfigLoad();
 	void Initialize();
 	void NotifyFrameSubmitted(FrameKind kind);
+	void NotifyExit();
 }

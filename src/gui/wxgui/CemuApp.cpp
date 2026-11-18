@@ -416,6 +416,7 @@ int CemuApp::OnExit()
 #if BOOST_OS_MACOS
 	SDLControllerProvider::ShutdownSDL();
 #endif
+	HostModule::NotifyExit();
 	// handle restart if requested
 	if (m_restartExecutable.has_value() && !m_restartExecutable->empty() && fs::exists(*m_restartExecutable))
 	{
