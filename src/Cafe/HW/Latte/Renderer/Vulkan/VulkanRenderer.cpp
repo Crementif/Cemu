@@ -365,6 +365,13 @@ void VulkanRenderer::GetDeviceFeatures()
 	m_featureControl.multiview.maxViewCount = multiviewProperties.maxMultiviewViewCount;
 	m_featureControl.multiview.supported = m_featureControl.multiview.supported && multiviewProperties.maxMultiviewViewCount >= 2;
 	m_featureControl.multiview.geometryShader = m_featureControl.multiview.geometryShader && m_featureControl.multiview.supported;
+	// the right eye comes out scrambled on Pascal and older, device ids below 0x1E00
+	if (m_featureControl.multiview.supported && m_vendor == GfxVendor::Nvidia && prop2.properties.deviceID < 0x1E00)
+	{
+		cemuLog_log(LogType::Force, "Vulkan: Multiview is broken on NVIDIA GPUs older than Turing, using two passes instead");
+		m_featureControl.multiview.supported = false;
+		m_featureControl.multiview.geometryShader = false;
+	}
 	if (m_featureControl.deviceExtensions.fragment_shading_rate && fragmentShadingRateFeature.attachmentFragmentShadingRate && fragmentShadingRateFeature.pipelineFragmentShadingRate && vkGetPhysicalDeviceFragmentShadingRatesKHR)
 	{
 		auto& rate = m_featureControl.fragmentShadingRate;
