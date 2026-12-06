@@ -77,6 +77,16 @@ namespace HostModule
 		return ActiveSettings::GetUserDataPath();
 	}
 
+	void WriteLog(std::string_view text, bool timestamp)
+	{
+		cemuLog_writeLineToLog(text, timestamp, true);
+	}
+
+	void FlushLog()
+	{
+		cemuLog_waitForFlush();
+	}
+
 	void ShowErrorDialog(const char* title, const char* message)
 	{
 		WindowSystem::ShowErrorDialog(message, title);

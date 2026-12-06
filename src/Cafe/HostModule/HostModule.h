@@ -101,6 +101,8 @@ namespace HostModule
 	uint64_t GetTitleId();
 	uint8_t* GetGuestMemoryBase();
 	std::filesystem::path GetUserDataPath();
+	void WriteLog(std::string_view text, bool timestamp);
+	void FlushLog();
 	void ShowErrorDialog(const char* title, const char* message);
 	void ShowLinkDialog(const char* title, const char* message, const char* linkLabel, const char* url);
 	void OpenGraphicPacksWindow();
