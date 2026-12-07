@@ -40,6 +40,7 @@ enum class MMU_MEM_AREA_ID
 
 	CEMU_PRIVATE,
 	IOSU_PRIVATE,
+	HOSTMODULE_PRIVATE,
 };
 
 struct MMURange
@@ -133,6 +134,7 @@ extern MMURange mmuRange_TILINGAPERTURE;
 extern MMURange mmuRange_MEM1;
 extern MMURange mmuRange_RPLLOADER;
 extern MMURange mmuRange_SHARED_AREA;
+extern MMURange mmuRange_HOSTMODULE_AREA;
 extern MMURange mmuRange_CORE0_LC;
 extern MMURange mmuRange_CORE1_LC;
 extern MMURange mmuRange_CORE2_LC;

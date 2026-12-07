@@ -64,6 +64,13 @@ namespace HostModule
 	};
 #endif
 
+	struct GuestMemoryArea
+	{
+		uint8_t* host;
+		uint32_t guest;
+		uint32_t size;
+	};
+
 	class Module
 	{
 	public:
@@ -107,6 +114,7 @@ namespace HostModule
 	void ShowLinkDialog(const char* title, const char* message, const char* linkLabel, const char* url);
 	void OpenGraphicPacksWindow();
 	void RegisterHLEFunction(const char* libraryName, const char* functionName, HLEFunction function);
+	GuestMemoryArea GetGuestMemoryArea();
 	void RegisterGraphicPack(const std::filesystem::path& path, PackOrder order);
 	const std::vector<std::pair<std::filesystem::path, PackOrder>>& GetGraphicPacks();
 	void RegisterBundledGraphicPacks(const std::filesystem::path& directory);

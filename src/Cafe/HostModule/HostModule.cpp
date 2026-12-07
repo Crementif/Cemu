@@ -107,6 +107,17 @@ namespace HostModule
 		osLib_addFunctionInternal(libraryName, functionName, function);
 	}
 
+	GuestMemoryArea GetGuestMemoryArea()
+	{
+		if (!mmuRange_HOSTMODULE_AREA.isMapped())
+			return {};
+		return {
+			.host = mmuRange_HOSTMODULE_AREA.getPtr(),
+			.guest = mmuRange_HOSTMODULE_AREA.getBase(),
+			.size = mmuRange_HOSTMODULE_AREA.getSize(),
+		};
+	}
+
 	void RegisterGraphicPack(const fs::path& path, PackOrder order)
 	{
 		s_graphicPacks.emplace_back(path, order);
